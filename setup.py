@@ -1,29 +1,18 @@
+"""Packaging for the car-price regression scaffold."""
+from pathlib import Path
 import setuptools
 
-with open("README.md", "r", encoding="utf-8") as f:
-    long_description = f.read()
-
-
-__version__ = "0.0.0"
-
-REPO_NAME = "car_price_classification"
-AUTHOR_USER_NAME = "Ape12b"
-SRC_REPO = "cnnRegression"
-AUTHOR_EMAIL = "apratim.bajpai@gmail.com"
-
+long_description = Path(__file__).with_name("README.md").read_text(encoding="utf-8")
 
 setuptools.setup(
-    name=SRC_REPO,
-    version=__version__,
-    author=AUTHOR_USER_NAME,
-    author_email=AUTHOR_EMAIL,
-    description="A small python package for CNN app",
+    name="cnnRegression",
+    version="0.0.0",
+    author="Ape12b",
+    description="Car-price regression project scaffold (no trained model)",
     long_description=long_description,
-    long_description_content="text/markdown",
-    url=f"https://github.com/{AUTHOR_USER_NAME}/{REPO_NAME}",
-    project_urls={
-        "Bug Tracker": f"https://github.com/{AUTHOR_USER_NAME}/{REPO_NAME}/issues",
-    },
+    long_description_content_type="text/markdown",
+    url="https://github.com/Ape12b/car_price_prediction",
+    project_urls={"Bug Tracker": "https://github.com/Ape12b/car_price_prediction/issues"},
     package_dir={"": "src"},
-    packages=setuptools.find_packages(where="src")
+    packages=setuptools.find_packages(where="src"),
 )

@@ -1,41 +1,56 @@
-import os
+"""Generate an import-safe, non-overwriting regression project scaffold."""
+import argparse
+import json
 from pathlib import Path
-import logging
 
-#logging string
-logging.basicConfig(level=logging.INFO, format='[%(asctime)s]: %(message)s:')
+PACKAGE = "src/cnnRegression"
+NOTEBOOK = json.dumps({
+    "cells": [],
+    "metadata": {},
+    "nbformat": 4,
+    "nbformat_minor": 5,
+}, indent=2) + "\n"
 
-project_name = 'cnnRegression'
-base_folder = "."
-list_of_files = [
-    ".github/workflows/.gitkeep",
-    f"src/{project_name}/__init__.py",
-    f"src/{project_name}/components/__init__.py",
-    f"src/{project_name}/utils/__init__.py",
-    f"src/{project_name}/config/__init__.py",
-    f"src/{project_name}/config/configuration.py",
-    f"src/{project_name}/pipeline/__init__.py",
-    f"src/{project_name}/entity/__init__.py",
-    f"src/{project_name}/constants/__init__.py",
-    "config/config.yaml",
-    "dvc.yaml",
-    "params.yaml",
-    "requirements.txt",
-    "setup.py",
-    "research/trials.ipynb",
-    "templates/index.html",
-]
+PROJECT_FILES = {
+    ".github/workflows/.gitkeep": "",
+    **{f"{PACKAGE}/{p}/__init__.py": "" for p in
+       ("components", "utils", "config", "pipeline", "entity", "constants")},
+    f"{PACKAGE}/__init__.py": "",
+    f"{PACKAGE}/config/configuration.py": '"""Configuration module placeholder."""\n',
+    "config/config.yaml": "{}\n",
+    "dvc.yaml": "# Add reproducible stages after implementation.\n",
+    "params.yaml": "{}\n",
+    "requirements.txt": "# Add dependencies once the environment is selected.\n",
+    "setup.py": "# Add packaging metadata when the package is implemented.\n",
+    "research/trials.ipynb": NOTEBOOK,
+    "templates/index.html": "<!doctype html>\n<title>Regression scaffold</title>\n",
+}
 
-for file_path in list_of_files:
-    file_path = Path(file_path)
-    full_path = os.path.join(base_folder, file_path)
 
-    # Check if the file already exists
-    if not os.path.exists(full_path):
-        os.makedirs(os.path.dirname(full_path), exist_ok=True)
-        with open(full_path, "w") as file:
-            file.write("# Placeholder content")
-    else:
-        logging.info(f"File already exists: {full_path}")
+def generate(root):
+    """Return created paths; preserve every already-existing file."""
+    root = Path(root)
+    created = []
+    for relative, content in PROJECT_FILES.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with path.open("x", encoding="utf-8") as handle:
+                handle.write(content)
+        except FileExistsError:
+            continue
+        created.append(relative)
+    return created
 
-logging.info("Files and folders created successfully.")
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=".", help="Target project directory")
+    args = parser.parse_args(argv)
+    created = generate(args.root)
+    print(f"Created {len(created)} file(s); existing files were not overwritten.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
